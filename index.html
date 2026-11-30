@@ -86,22 +86,48 @@ button:hover{transform:translateY(-2px);filter:brightness(1.03)}.foot{text-align
 </form>
 <section id="thanks"><div style="font-size:42px">💌</div><h2>مرسی نینی آیسا!</h2><p>جوابت ثبت شد. حالا نوبت منه که یه قرار قشنگ برات جور کنم. 🌷</p></section>
 </main><p class="foot">با کلی ذوق، فقط برای تو نوشته شده 💗<strong>از طرف ابوالفضل ❤️</strong></p></div>
+
 <script>
-document.getElementById('dateForm').addEventListener('submit',function(e){
-  if(!this.reportValidity()) return;
+document.getElementById('dateForm').addEventListener('submit', async function(e) {
   e.preventDefault();
-  const form=this, fd=new FormData(form), data={};
-  for (const [key,value] of fd.entries()) {
-    if (key.startsWith('_')) { data[key]=value; continue; }
-    if (Object.prototype.hasOwnProperty.call(data,key)) {
-      data[key] = Array.isArray(data[key]) ? [...data[key],value] : [data[key],value];
-    } else data[key]=value;
+
+  const form = this;
+  if (!form.reportValidity()) return;
+
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = 'در حال ارسال... 💌';
+
+  const data = {};
+  for (const [key, value] of new FormData(form).entries()) {
+    if (key.startsWith('_')) continue;
+
+    if (Object.prototype.hasOwnProperty.call(data, key)) {
+      data[key] = Array.isArray(data[key])
+        ? [...data[key], value]
+        : [data[key], value];
+    } else {
+      data[key] = value;
+    }
   }
-  fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
-  .then(r=>r.json()).then(result=>{
-    if(!result.success) throw new Error('send');
-    form.style.display='none';document.getElementById('thanks').style.display='block';
-  }).catch(()=>{alert('ارسال جواب انجام نشد. لطفاً اینترنت را بررسی کن و دوباره بفرست.');});
+
+  try {
+    await fetch('https://script.google.com/macros/s/AKfycbxH2fRhJUefpv_5MLbkqewNjhxT8XW6VUQR4O9PW4uvHB2rXdHBmVDZn_QcJgfbkGWzXg/exec', {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify(data)
+    });
+
+    form.style.display = 'none';
+    document.getElementById('thanks').style.display = 'block';
+
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = 'جواب‌هامو بفرستم 💗';
+    alert('ارسال انجام نشد. لطفاً دوباره تلاش کن.');
+  }
 });
 </script>
-</body></html>
